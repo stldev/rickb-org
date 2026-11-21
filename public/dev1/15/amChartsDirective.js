@@ -227,6 +227,12 @@ angular.module('amChartsDirective', []).directive('amChart', ['$q', function ($q
 
           });
 
+          $scope.$on('amCharts.zoomToDates', function (event, startDate, endDate, id) {
+            if (id === $el[0].id || !id) {
+              chart.zoomToDates(startDate, endDate);
+            }
+          });
+
           $scope.$on('amCharts.validateNow', function (event, validateData, skipEvents, id) {
             if (id === $el[0].id || !id) {
               chart.validateNow(validateData === undefined ? true : validateData,

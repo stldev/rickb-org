@@ -217,6 +217,7 @@
             this.rickDataPoints = null;
             this.guntherDataPoints = null;
             this.$onInit = function () {
+                var hasAppliedRickDefaultRange = false;
                 _this.userHasToken = _spPageContextInfo.systemUserKey ? true : false;
                 _this.chartOptionsRick = angular.copy(CHART_OPTIONS);
                 _this.chartOptionsRick.data = [];
@@ -225,6 +226,16 @@
                 $scope.$watch("$ctrl.rickDataPoints", function (newValue) {
                     if (newValue) {
                         $scope.$broadcast("amCharts.updateData", newValue, "rickChart1");
+                        if (!hasAppliedRickDefaultRange && newValue.length) {
+                            var latestRickDate = newValue.reduce(function (latest, point) {
+                                var pointDate = new Date(point.date);
+                                return pointDate > latest ? pointDate : latest;
+                            }, new Date(newValue[0].date));
+                            var rangeStart = new Date(latestRickDate);
+                            rangeStart.setMonth(rangeStart.getMonth() - 8);
+                            $scope.$broadcast("amCharts.zoomToDates", rangeStart, latestRickDate, "rickChart1");
+                            hasAppliedRickDefaultRange = true;
+                        }
                     }
                 });
                 $scope.$watch("$ctrl.guntherDataPoints", function (newValue) {
