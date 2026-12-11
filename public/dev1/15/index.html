@@ -41,7 +41,7 @@
 
     const chartStart = new Date(chartEnd);
     chartStart.setDate(1);
-    chartStart.setMonth(chartStart.getMonth() - 2);
+    chartStart.setMonth(chartStart.getMonth() - 6);
     chartStart.setDate(Math.min(chartEnd.getDate(), new Date(chartStart.getFullYear(), chartStart.getMonth() + 1, 0).getDate()));
     chartStart.setHours(0, 0, 0, 0);
 
@@ -51,26 +51,6 @@
         date: new Date(datetime).getTime(),
         value: weight
       }));
-
-    const firstVisibleIndex = chartData.findIndex(
-      item => item.date >= chartStart.getTime()
-    );
-
-    let lastVisibleIndex = -1;
-    for (let i = chartData.length - 1; i >= 0; i--) {
-      if (chartData[i].date <= chartEnd.getTime()) {
-        lastVisibleIndex = i;
-        break;
-      }
-    }
-
-    const totalPoints = chartData.length;
-    const zoomStart = firstVisibleIndex >= 0
-      ? firstVisibleIndex / totalPoints
-      : 0;
-    const zoomEnd = lastVisibleIndex >= 0
-      ? (lastVisibleIndex + 1) / totalPoints
-      : 1;
 
     document.getElementById("chart").config = {
       "type": "XYChart",
@@ -151,8 +131,6 @@
             "type": "GaplessDateAxis",
             "settings": {
               "maxDeviation": 0,
-              "start": zoomStart,
-              "end": zoomEnd,
               "groupData": false,
               "baseInterval": {
                 "timeUnit": "day",
@@ -248,6 +226,21 @@
         }
       ]
     };
+
+const chartElement = document.getElementById("chart");
+
+chartElement.whenReady().then(({ chart }) => {
+  const dateAxis = chart.yAxes.getIndex(0);
+
+  const applyInitialZoom = () => {
+    console.log("Applying initial date zoom:", chartStart, chartEnd);
+    dateAxis.zoomToDates(chartStart, chartEnd, 0);
+  };
+
+  requestAnimationFrame(() => {
+    requestAnimationFrame(applyInitialZoom);
+  });
+});
   </script>
 </body>
 </html>
