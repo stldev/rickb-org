@@ -1,4 +1,5 @@
-﻿<!DOCTYPE html>
+﻿
+<!DOCTYPE html>
 <!--
   This chart was created with Chart Maker by amCharts
   https://live.amcharts.com
@@ -7,7 +8,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Vertical Line Chart</title>
+  <title>Vertical Weight Chart</title>
+
   <script src="https://cdn.amcharts.com/lib/5/index.js"></script>
   <script src="https://cdn.amcharts.com/lib/5/xy.js"></script>
   <script src="https://cdn.amcharts.com/lib/5/plugins/json.js"></script>
@@ -15,6 +17,7 @@
   <script src="https://cdn.amcharts.com/lib/5/themes/Animated.js"></script>
   <script src="https://cdn.amcharts.com/lib/5/themes/Adaptive.js"></script>
   <script src="https://cdn.amcharts.com/lib/5/themes/ResponsiveMax.js"></script>
+
   <style>
     html,
     body {
@@ -30,11 +33,21 @@
     }
   </style>
 </head>
+
 <body>
-  <!-- A commercial amCharts licence removes the amCharts logo: https://www.amcharts.com/pricing/ -->
-  <am5-chart id="chart" themes='["Animated", ["Adaptive",{"baseColor":"#4150a0","baseColor2":"#f0825a","count":15,"mapShade":true,"keepContrast":true}], "ResponsiveMax"]'></am5-chart>
+
+  <am5-chart
+    id="chart"
+    themes='["Animated", ["Adaptive",{"baseColor":"#4150a0","baseColor2":"#f0825a","count":15,"mapShade":true,"keepContrast":true}], "ResponsiveMax"]'>
+  </am5-chart>
+
   <script type="module">
+
     import { dietData } from "./data.js";
+
+    // ----------------------------------------
+    // Date range: Last 6 months
+    // ----------------------------------------
 
     const chartEnd = new Date();
     chartEnd.setHours(23, 59, 59, 999);
@@ -42,8 +55,23 @@
     const chartStart = new Date(chartEnd);
     chartStart.setDate(1);
     chartStart.setMonth(chartStart.getMonth() - 6);
-    chartStart.setDate(Math.min(chartEnd.getDate(), new Date(chartStart.getFullYear(), chartStart.getMonth() + 1, 0).getDate()));
+
+    chartStart.setDate(
+      Math.min(
+        chartEnd.getDate(),
+        new Date(
+          chartStart.getFullYear(),
+          chartStart.getMonth() + 1,
+          0
+        ).getDate()
+      )
+    );
+
     chartStart.setHours(0, 0, 0, 0);
+
+    // ----------------------------------------
+    // Weight data
+    // ----------------------------------------
 
     const chartData = [...dietData]
       .reverse()
@@ -52,13 +80,20 @@
         value: weight
       }));
 
+    // ----------------------------------------
+    // Chart configuration
+    // ----------------------------------------
+
     document.getElementById("chart").config = {
+
       "type": "XYChart",
+
       "settings": {
         "panX": true,
         "panY": true,
         "wheelX": "panY",
         "wheelY": "zoomY",
+
         "cursor": {
           "type": "XYCursor",
           "settings": {
@@ -79,6 +114,7 @@
             }
           }
         },
+
         "scrollbarY": {
           "type": "Scrollbar",
           "settings": {
@@ -92,9 +128,12 @@
             }
           }
         },
+
         "focusable": true,
+
         "ariaLabel": "Vertical line chart of Rick's weight over time, with dates running up the chart. Tab to the line, then move between data points with the up and down arrow keys"
       },
+
       "properties": {
         "series": [
           "#series-0"
@@ -106,36 +145,53 @@
           "#axis-1"
         ]
       },
+
       "refs": [
+
+        // ----------------------------------------
+        // Data
+        // ----------------------------------------
+
         {
           "data-0": chartData
         },
+
+        // ----------------------------------------
+        // X Axis: Weight
+        // ----------------------------------------
+
         {
           "axis-0": {
             "type": "ValueAxis",
             "settings": {
               "maxDeviation": 0,
+
               "renderer": {
                 "type": "AxisRendererX",
                 "settings": {
                   "minGridDistance": 50
                 }
-              },
-              "start": 0.06857007462682316,
-              "end": 0.7469382749956303
+              }
             }
           }
         },
+
+        // ----------------------------------------
+        // Y Axis: Date
+        // ----------------------------------------
+
         {
           "axis-1": {
             "type": "GaplessDateAxis",
             "settings": {
               "maxDeviation": 0,
               "groupData": false,
+
               "baseInterval": {
                 "timeUnit": "day",
                 "count": 1
               },
+
               "renderer": {
                 "type": "AxisRendererY",
                 "settings": {
@@ -143,15 +199,22 @@
                   "inside": true
                 }
               },
+
               "tooltip": {
                 "type": "Tooltip"
               }
             }
           }
         },
+
+        // ----------------------------------------
+        // Line Series
+        // ----------------------------------------
+
         {
           "series-0": {
             "type": "LineSeries",
+
             "settings": {
               "minBulletDistance": 10,
               "xAxis": "#axis-0",
@@ -160,6 +223,7 @@
               "valueYField": "date",
               "stroke": "@colors.getIndex(0)",
               "fill": "@colors.getIndex(0)",
+
               "tooltip": {
                 "type": "Tooltip",
                 "settings": {
@@ -171,21 +235,21 @@
                 }
               }
             },
+
             "properties": {
               "data": "#data-0",
+
               "strokes": {
                 "properties": {
                   "template": {
                     "settings": {
-                      "strokeDasharray": [
-                        2,
-                        2
-                      ],
+                      "strokeDasharray": [2, 2],
                       "strokeWidth": 1
                     }
                   }
                 }
               },
+
               "bullets": [
                 {
                   "type": "Bullet",
@@ -205,42 +269,80 @@
               ]
             }
           }
-        },
-        {
-          "axisRange-0": {
-            "axis": "#axis-0",
-            "settings": {
-              "axisFill": {
-                "type": "Graphics",
-                "settings": {
-                  "visible": true,
-                  "fillOpacity": 0.35,
-                  "fill": "@colors.getIndex(8)"
-                }
-              },
-              "value": 160,
-              "endValue": 240
-            },
-            "__parseLogic": "axisRange"
-          }
         }
+
       ]
     };
 
-const chartElement = document.getElementById("chart");
+    // ----------------------------------------
+    // Native amCharts initialization
+    // ----------------------------------------
 
-chartElement.whenReady().then(({ chart }) => {
-  const dateAxis = chart.yAxes.getIndex(0);
+    const chartElement = document.getElementById("chart");
 
-  const applyInitialZoom = () => {
-    console.log("Applying initial date zoom:", chartStart, chartEnd);
-    dateAxis.zoomToDates(chartStart, chartEnd, 0);
-  };
+    chartElement.whenReady().then(({ chart }) => {
 
-  requestAnimationFrame(() => {
-    requestAnimationFrame(applyInitialZoom);
-  });
-});
+      const weightAxis = chart.xAxes.getIndex(0);
+      const dateAxis = chart.yAxes.getIndex(0);
+
+      // ----------------------------------------
+      // Fixed weight scale: 150 - 230
+      // ----------------------------------------
+
+      weightAxis.setAll({
+        min: 150,
+        max: 230,
+        strictMinMax: true,
+        maxDeviation: 0
+      });
+
+      // ----------------------------------------
+      // Fixed reference lines and labels
+      // ----------------------------------------
+
+      [150, 190, 230].forEach(weight => {
+
+        const range = weightAxis.makeDataItem({
+          value: weight
+        });
+
+        weightAxis.createAxisRange(range);
+
+        // Reference grid line
+        range.get("grid").setAll({
+          visible: true,
+          strokeOpacity: 0.8,
+          strokeWidth: weight === 190 ? 2 : 1
+        });
+
+        // Reference label
+        range.get("label").setAll({
+          text: String(weight),
+          forceHidden: false,
+          visible: true
+        });
+
+      });      
+
+      // ----------------------------------------
+      // Initial zoom: Last 6 months
+      // ----------------------------------------
+
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+
+          dateAxis.zoomToDates(
+            chartStart,
+            chartEnd,
+            0
+          );
+
+        });
+      });
+
+    });
+
   </script>
+
 </body>
 </html>
