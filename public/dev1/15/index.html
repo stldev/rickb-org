@@ -1,44 +1,256 @@
 <!DOCTYPE html>
-<html ng-app="DietDataApp">
+<!--
+  This chart was created with Chart Maker by amCharts
+  https://live.amcharts.com
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vertical Line Chart</title>
+  <script src="https://cdn.amcharts.com/lib/5/index.js"></script>
+  <script src="https://cdn.amcharts.com/lib/5/xy.js"></script>
+  <script src="https://cdn.amcharts.com/lib/5/plugins/json.js"></script>
+  <script src="https://cdn.amcharts.com/lib/5/element.js"></script>
+  <script src="https://cdn.amcharts.com/lib/5/themes/Animated.js"></script>
+  <script src="https://cdn.amcharts.com/lib/5/themes/Adaptive.js"></script>
+  <script src="https://cdn.amcharts.com/lib/5/themes/ResponsiveMax.js"></script>
+  <style>
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+    }
 
-	<head>
-		<title>Diet Data 4.0 - (ng1.5)</title>
-
-		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1" />
-		<meta name="viewport" content="width=device-width, initial-scale=1" />
-		<link rel="shortcut icon" href="../../../_rbbDev/favicon/rbbLogo.png" />
-		<link rel="stylesheet" href="//cdnjs.cloudflare.com/ajax/libs/bootswatch/3.3.6/darkly/bootstrap.min.css" />
-		<link href="app.css" rel="stylesheet" />
-
-		<script defer src="/__/firebase/8.10.1/firebase-app.js"></script>
-		<script defer src="/__/firebase/8.10.1/firebase-database.js"></script>
-		<script defer src="/__/firebase/8.10.1/firebase-analytics.js"></script>
-		<script defer src="/__/firebase/init.js"></script>
-		
-	</head>
-
-	<body>
-
-		<div class="container-fluid">
-			<div id="Header" ui-view="header" style="padding:10px 0 0 0;">
-				Loading...
-			</div>
-			<div id="Content" ui-view="content">
-				Loading...
-			</div>
-		</div>	
-
-		<input style="display:none !important;" type="hidden" name="__REQUESTDIGEST" id="__REQUESTDIGEST" value="someValue" />
-
-		<script src="//cdnjs.cloudflare.com/ajax/libs/angular.js/1.5.5/angular.min.js"></script>
-		<script src="//cdnjs.cloudflare.com/ajax/libs/angular-ui-router/0.2.18/angular-ui-router.min.js"></script>
-		<script src="//cdnjs.cloudflare.com/ajax/libs/amcharts/3.21.0/amcharts.js"></script>
-		<script src="//cdnjs.cloudflare.com/ajax/libs/amcharts/3.21.0/serial.js"></script>
-		<script src="//cdnjs.cloudflare.com/ajax/libs/amcharts/3.21.0/themes/dark.js"></script>
-		<script src="./amChartsDirective.js"></script>
-		<script src="//cdnjs.cloudflare.com/ajax/libs/lodash.js/4.11.2/lodash.min.js"></script>
-		<script src="app.js"></script>
-
-	</body>
-
+    #chart {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+  </style>
+</head>
+<body>
+  <!-- A commercial amCharts licence removes the amCharts logo: https://www.amcharts.com/pricing/ -->
+  <am5-chart id="chart" themes='["Animated", ["Adaptive",{"baseColor":"#4150a0","baseColor2":"#f0825a","count":15,"mapShade":true,"keepContrast":true}], "ResponsiveMax"]'></am5-chart>
+  <script>
+    document.getElementById("chart").config = {
+      "type": "XYChart",
+      "settings": {
+        "panX": true,
+        "panY": true,
+        "wheelX": "panY",
+        "wheelY": "zoomY",
+        "cursor": {
+          "type": "XYCursor",
+          "settings": {
+            "yAxis": "#axis-1",
+            "behavior": "none"
+          },
+          "properties": {
+            "lineX": {
+              "settings": {
+                "visible": false
+              }
+            },
+            "lineY": {
+              "settings": {
+                "focusable": true,
+                "tabindexOrder": 5
+              }
+            }
+          }
+        },
+        "scrollbarY": {
+          "type": "Scrollbar",
+          "settings": {
+            "orientation": "vertical"
+          },
+          "properties": {
+            "thumb": {
+              "settings": {
+                "x": 23
+              }
+            }
+          }
+        },
+        "focusable": true,
+        "ariaLabel": "Vertical line chart of a daily value from December 24, 2025 to January 30, 2026, dates running up the chart, with zones below and above 70. Tab to the line, then move along it with the up and down arrow keys"
+      },
+      "properties": {
+        "series": [
+          "#series-0"
+        ],
+        "xAxes": [
+          "#axis-0"
+        ],
+        "yAxes": [
+          "#axis-1"
+        ]
+      },
+      "refs": [
+        {
+          "data-0": [
+            {
+              "date": 1766534400000,
+              "value": 187
+            },
+            {
+              "date": 1766620800000,
+              "value": 193
+            },
+            {
+              "date": 1766707200000,
+              "value": 181
+            },
+            {
+              "date": 1766793600000,
+              "value": 205
+            },
+            {
+              "date": 1766880000000,
+              "value": 212
+            },
+            {
+              "date": 1766966400000,
+              "value": 198
+            },
+            {
+              "date": 1767052800000,
+              "value": 176
+            },
+            {
+              "date": 1767139200000,
+              "value": 224
+            },
+            {
+              "date": 1767225600000,
+              "value": 216
+            },
+            {
+              "date": 1767312000000,
+              "value": 189
+            }
+          ]
+        },
+        {
+          "axis-0": {
+            "type": "ValueAxis",
+            "settings": {
+              "maxDeviation": 0,
+              "renderer": {
+                "type": "AxisRendererX",
+                "settings": {
+                  "minGridDistance": 50
+                }
+              },
+              "start": 0.06857007462682316,
+              "end": 0.7469382749956303
+            }
+          }
+        },
+        {
+          "axis-1": {
+            "type": "GaplessDateAxis",
+            "settings": {
+              "maxDeviation": 0.1,
+              "groupData": false,
+              "baseInterval": {
+                "timeUnit": "day",
+                "count": 1
+              },
+              "renderer": {
+                "type": "AxisRendererY",
+                "settings": {
+                  "minorGridEnabled": true,
+                  "inside": true
+                }
+              },
+              "tooltip": {
+                "type": "Tooltip"
+              },
+              "start": -0.05724481173504439,
+              "end": 0.5152033056153995
+            }
+          }
+        },
+        {
+          "series-0": {
+            "type": "LineSeries",
+            "settings": {
+              "minBulletDistance": 10,
+              "xAxis": "#axis-0",
+              "yAxis": "#axis-1",
+              "valueXField": "value",
+              "valueYField": "date",
+              "stroke": "@colors.getIndex(0)",
+              "fill": "@colors.getIndex(0)",
+              "tooltip": {
+                "type": "Tooltip",
+                "settings": {
+                  "pointerOrientation": "vertical",
+                  "dy": -3,
+                  "labelText": "{valueX}",
+                  "readerAnnounce": true,
+                  "labelAriaLabel": "{valueY.formatDate()}: {valueX}"
+                }
+              }
+            },
+            "properties": {
+              "data": "#data-0",
+              "strokes": {
+                "properties": {
+                  "template": {
+                    "settings": {
+                      "strokeDasharray": [
+                        2,
+                        2
+                      ],
+                      "strokeWidth": 1
+                    }
+                  }
+                }
+              },
+              "bullets": [
+                {
+                  "type": "Bullet",
+                  "settings": {
+                    "sprite": {
+                      "type": "Circle",
+                      "settings": {
+                        "radius": 3,
+                        "fill": "@series.get('fill')",
+                        "focusable": true,
+                        "focusableGroup": "series-0",
+                        "ariaLabel": "{valueY.formatDate('MMMM d, yyyy')}: {valueX}"
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "axisRange-0": {
+            "axis": "#axis-0",
+            "settings": {
+              "axisFill": {
+                "type": "Graphics",
+                "settings": {
+                  "visible": true,
+                  "fillOpacity": 0.35,
+                  "fill": "@colors.getIndex(8)"
+                }
+              },
+              "value": 160,
+              "endValue": 240
+            },
+            "__parseLogic": "axisRange"
+          }
+        }
+      ]
+    };
+  </script>
+</body>
 </html>
