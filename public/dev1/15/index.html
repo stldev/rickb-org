@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <!--
   This chart was created with Chart Maker by amCharts
   https://live.amcharts.com
@@ -33,7 +33,45 @@
 <body>
   <!-- A commercial amCharts licence removes the amCharts logo: https://www.amcharts.com/pricing/ -->
   <am5-chart id="chart" themes='["Animated", ["Adaptive",{"baseColor":"#4150a0","baseColor2":"#f0825a","count":15,"mapShade":true,"keepContrast":true}], "ResponsiveMax"]'></am5-chart>
-  <script>
+  <script type="module">
+    import { dietData } from "./data.js";
+
+    const chartEnd = new Date();
+    chartEnd.setHours(23, 59, 59, 999);
+
+    const chartStart = new Date(chartEnd);
+    chartStart.setDate(1);
+    chartStart.setMonth(chartStart.getMonth() - 2);
+    chartStart.setDate(Math.min(chartEnd.getDate(), new Date(chartStart.getFullYear(), chartStart.getMonth() + 1, 0).getDate()));
+    chartStart.setHours(0, 0, 0, 0);
+
+    const chartData = [...dietData]
+      .reverse()
+      .map(({ datetime, weight }) => ({
+        date: new Date(datetime).getTime(),
+        value: weight
+      }));
+
+    const firstVisibleIndex = chartData.findIndex(
+      item => item.date >= chartStart.getTime()
+    );
+
+    let lastVisibleIndex = -1;
+    for (let i = chartData.length - 1; i >= 0; i--) {
+      if (chartData[i].date <= chartEnd.getTime()) {
+        lastVisibleIndex = i;
+        break;
+      }
+    }
+
+    const totalPoints = chartData.length;
+    const zoomStart = firstVisibleIndex >= 0
+      ? firstVisibleIndex / totalPoints
+      : 0;
+    const zoomEnd = lastVisibleIndex >= 0
+      ? (lastVisibleIndex + 1) / totalPoints
+      : 1;
+
     document.getElementById("chart").config = {
       "type": "XYChart",
       "settings": {
@@ -75,7 +113,7 @@
           }
         },
         "focusable": true,
-        "ariaLabel": "Vertical line chart of a daily value from December 24, 2025 to January 30, 2026, dates running up the chart, with zones below and above 70. Tab to the line, then move along it with the up and down arrow keys"
+        "ariaLabel": "Vertical line chart of Rick's weight over time, with dates running up the chart. Tab to the line, then move between data points with the up and down arrow keys"
       },
       "properties": {
         "series": [
@@ -90,48 +128,7 @@
       },
       "refs": [
         {
-          "data-0": [
-            {
-              "date": 1766534400000,
-              "value": 187
-            },
-            {
-              "date": 1766620800000,
-              "value": 193
-            },
-            {
-              "date": 1766707200000,
-              "value": 181
-            },
-            {
-              "date": 1766793600000,
-              "value": 205
-            },
-            {
-              "date": 1766880000000,
-              "value": 212
-            },
-            {
-              "date": 1766966400000,
-              "value": 198
-            },
-            {
-              "date": 1767052800000,
-              "value": 176
-            },
-            {
-              "date": 1767139200000,
-              "value": 224
-            },
-            {
-              "date": 1767225600000,
-              "value": 216
-            },
-            {
-              "date": 1767312000000,
-              "value": 189
-            }
-          ]
+          "data-0": chartData
         },
         {
           "axis-0": {
@@ -153,7 +150,9 @@
           "axis-1": {
             "type": "GaplessDateAxis",
             "settings": {
-              "maxDeviation": 0.1,
+              "maxDeviation": 0,
+              "start": zoomStart,
+              "end": zoomEnd,
               "groupData": false,
               "baseInterval": {
                 "timeUnit": "day",
@@ -168,9 +167,7 @@
               },
               "tooltip": {
                 "type": "Tooltip"
-              },
-              "start": -0.05724481173504439,
-              "end": 0.5152033056153995
+              }
             }
           }
         },
