@@ -1,5 +1,10 @@
 ﻿export const dietData = [
     {
+        "datetime":  "2026-12-17T06:00:00Z",
+        "user":  "Rick",
+        "weight":  186
+    },
+    {
         "datetime":  "2026-12-10T06:00:00Z",
         "user":  "Rick",
         "weight":  184
