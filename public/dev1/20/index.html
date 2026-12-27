@@ -23,6 +23,8 @@
       font: 15px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif;
     }
     main { max-width: 1120px; margin: 0 auto; padding: 32px 22px 56px; }
+    .original-link { display: inline-block; margin: 0 0 14px 2px; color: var(--accent); font-weight: 650; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+    .original-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 2px; }
     .sheet { background: white; border: 1px solid var(--line); border-radius: 16px; padding: 18px; box-shadow: 0 8px 28px #2337460b; }
     .column-heads { display: grid; grid-template-columns: minmax(120px, 1fr) 100px 100px minmax(120px, 1fr); gap: 12px; padding: 0 10px 10px; color: var(--muted); font-size: 12px; font-weight: 750; letter-spacing: .08em; text-transform: uppercase; }
     .column-heads span:nth-child(2), .column-heads span:nth-child(3) { text-align: center; }
@@ -59,6 +61,7 @@
 </head>
 <body>
   <main>
+    <a class="original-link" href="./original-2026-12-27.png" target="_blank" rel="noopener noreferrer">Original panel on Dec. 27, 2026</a>
     <section class="sheet" aria-label="Electrical panel circuit directory">
       <div class="column-heads" aria-hidden="true">
         <span>Left circuits · odd</span><span>Breaker</span><span>Breaker</span><span>Right circuits · even</span>
