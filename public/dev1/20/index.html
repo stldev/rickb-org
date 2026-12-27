@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Basement Electrical Panel Directory</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #17232d;
+      --muted: #667482;
+      --line: #d5dde3;
+      --paper: #f4f7f8;
+      --panel: #e2e8eb;
+      --breaker: #27333d;
+      --accent: #007f78;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font: 15px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+    main { max-width: 1120px; margin: 0 auto; padding: 32px 22px 56px; }
+    .sheet { background: white; border: 1px solid var(--line); border-radius: 16px; padding: 18px; box-shadow: 0 8px 28px #2337460b; }
+    .column-heads { display: grid; grid-template-columns: minmax(120px, 1fr) 100px 100px minmax(120px, 1fr); gap: 12px; padding: 0 10px 10px; color: var(--muted); font-size: 12px; font-weight: 750; letter-spacing: .08em; text-transform: uppercase; }
+    .column-heads span:nth-child(2), .column-heads span:nth-child(3) { text-align: center; }
+    #directory { display: grid; grid-template-columns: minmax(120px, 1fr) 100px 100px minmax(120px, 1fr); grid-template-rows: repeat(20, 44px); gap: 5px 12px; align-items: center; }
+    .description { width: 100%; min-width: 0; min-height: 38px; display: flex; align-items: center; border: 1px solid transparent; border-bottom-color: var(--line); border-radius: 6px; padding: 7px 9px; background: #fbfcfc; color: var(--ink); font: inherit; overflow-wrap: anywhere; }
+    .breaker-unit-wrap { width: 100%; height: 100%; min-height: 0; }
+    .breaker-unit { width: 100%; height: 100%; min-height: 0; display: block; }
+    .breaker-unit .body { fill: var(--breaker); stroke: #17232d; stroke-width: 1.5; }
+    .breaker-unit .lever { fill: #c4d0d6; }
+    .breaker-unit .divider { stroke: #9aaab3; stroke-width: 1; }
+    .breaker-unit text { fill: white; font: 800 15px system-ui, sans-serif; dominant-baseline: middle; text-anchor: middle; }
+    .mobile-directory { display: none; }
+    @media (max-width: 620px) {
+      main { padding: 18px 12px 36px; }
+      .sheet { padding: 8px 12px; border-radius: 12px; }
+      .column-heads { display: none; }
+      #directory { display: none; }
+      .mobile-directory { display: block; }
+      .mobile-side + .mobile-side { margin-top: 22px; }
+      .mobile-side h2 { margin: 0 0 8px; color: var(--muted); font-size: 13px; letter-spacing: .07em; text-transform: uppercase; }
+      .mobile-grid { display: grid; grid-template-columns: 62px minmax(0, 1fr); grid-template-rows: repeat(20, 52px); gap: 7px 10px; align-items: center; }
+      .mobile-grid .description { grid-column: 2; min-height: 48px; padding: 10px 9px; font-size: 16px; }
+      .mobile-grid .breaker-unit { grid-column: 1; }
+    }
+    @media print {
+      body { background: white; }
+      main { max-width: none; padding: 0; }
+      .sheet { border: 0; box-shadow: none; padding: 0; }
+      .description { background: white; border-color: transparent; border-bottom-color: #bbb; padding-block: 5px; }
+      #directory { gap: 2px 8px; grid-template-rows: repeat(20, 34px); }
+      .mobile-directory { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <section class="sheet" aria-label="Electrical panel circuit directory">
+      <div class="column-heads" aria-hidden="true">
+        <span>Left circuits · odd</span><span>Breaker</span><span>Breaker</span><span>Right circuits · even</span>
+      </div>
+      <div id="directory"></div>
+      <div class="mobile-directory" id="mobileDirectory"></div>
+    </section>
+  </main>
+  <script src="./data.js"></script>
+  <script>
+    const combined = [[1, 3], [2, 4], [5, 7], [6, 8], [10, 12], [28, 30]];
+    const circuits = Array.from({ length: 40 }, (_, i) => i + 1);
+    const groups = side => {
+      const numbers = circuits.filter(n => n % 2 === (side === 'left' ? 1 : 0));
+      const result = [];
+      for (let i = 0; i < numbers.length;) {
+        const pair = combined.find(g => g.includes(numbers[i]) && g.includes(numbers[i + 1]));
+        if (pair) { result.push(pair); i += 2; }
+        else { result.push([numbers[i]]); i += 1; }
+      }
+      return result;
+    };
+
+    function breakerUnit(numbers, mobile = false) {
+      const slots = numbers.length;
+      const unitHeight = mobile ? 52 * slots + 7 * (slots - 1) : 44 * slots + 5 * (slots - 1);
+      const bodyHeight = unitHeight - 4;
+      const labelsSvg = numbers.map((number, i) => {
+        const centerY = 2 + bodyHeight * (i + 0.5) / slots;
+        const leverY = centerY - 13;
+        const divider = i ? `<line class="divider" x1="18" y1="${2 + bodyHeight * i / slots}" x2="46" y2="${2 + bodyHeight * i / slots}" />` : '';
+        return `${divider}<rect class="lever" x="23" y="${leverY}" width="18" height="5" rx="2" /><text x="32" y="${centerY + 5}">${number}</text>`;
+      }).join('');
+      return `<svg class="breaker-unit" viewBox="0 0 64 ${unitHeight}" preserveAspectRatio="none" role="img" aria-label="Combined breaker for circuits ${numbers.join(' and ')}">
+        <rect class="body" x="15" y="2" width="34" height="${bodyHeight}" rx="5" />${labelsSvg}
+      </svg>`;
+    }
+
+    function circuitDescription(number) {
+      const field = document.createElement('div');
+      const description = circuitDescriptions[number] || '';
+      field.className = 'description';
+      field.dataset.circuit = number;
+      field.setAttribute('aria-label', `Circuit ${number}: ${description || 'no description listed'}`);
+      field.textContent = description;
+      return field;
+    }
+    const desktop = document.querySelector('#directory');
+    for (const number of circuits) {
+      const row = Math.ceil(number / 2);
+      const isOdd = number % 2 === 1;
+      const field = circuitDescription(number);
+      field.style.gridColumn = isOdd ? '1' : '4';
+      field.style.gridRow = String(row);
+      desktop.append(field);
+    }
+    for (const side of ['left', 'right']) {
+      let row = 1;
+      for (const numbers of groups(side)) {
+        const unit = document.createElement('div');
+        unit.className = 'breaker-unit-wrap';
+        unit.style.gridColumn = side === 'left' ? '2' : '3';
+        unit.style.gridRow = `${row} / span ${numbers.length}`;
+        unit.innerHTML = breakerUnit(numbers);
+        desktop.append(unit);
+        row += numbers.length;
+      }
+    }
+
+    const mobile = document.querySelector('#mobileDirectory');
+    for (const side of ['left', 'right']) {
+      const section = document.createElement('section');
+      section.className = 'mobile-side';
+      section.innerHTML = `<h2>${side === 'left' ? 'Left · odd circuits' : 'Right · even circuits'}</h2><div class="mobile-grid"></div>`;
+      const grid = section.querySelector('.mobile-grid');
+      let row = 1;
+      for (const numbers of groups(side)) {
+        const unit = document.createElement('div');
+        unit.className = 'breaker-unit-wrap';
+        unit.style.gridColumn = '1';
+        unit.style.gridRow = `${row} / span ${numbers.length}`;
+        unit.innerHTML = breakerUnit(numbers, true);
+        grid.append(unit);
+        for (let i = 0; i < numbers.length; i++) {
+          const field = circuitDescription(numbers[i]);
+          field.style.gridRow = String(row + i);
+          grid.append(field);
+        }
+        row += numbers.length;
+      }
+      mobile.append(section);
+    }
+
+  </script>
+</body>
+</html>
