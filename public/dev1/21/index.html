@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Basement Model</title>
+    <style>
+        :root {
+            font-family: Inter, Segoe UI, system-ui, sans-serif;
+            color: #182329;
+            background: #dce4e4
+        }
+
+        * {
+            box-sizing: border-box
+        }
+
+        html,
+        body,
+        #app {
+            width: 100%;
+            height: 100%;
+            margin: 0;
+            overflow: hidden
+        }
+
+        canvas {
+            display: block
+        }
+
+        .bar {
+            position: absolute;
+            z-index: 2;
+            top: 0;
+            left: 0;
+            right: 0;
+            padding: 16px 20px;
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 16px;
+            background: linear-gradient(#f2f5f3ee, #f2f5f300);
+            pointer-events: none
+        }
+
+        .title {
+            font-size: 17px;
+            font-weight: 700
+        }
+
+        .sub {
+            font-size: 12px;
+            color: #48595b;
+            margin-top: 3px
+        }
+
+        .buttons {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            justify-content: flex-end;
+            pointer-events: auto
+        }
+
+        button {
+            background: #263b43;
+            color: #fff;
+            border: 0;
+            border-radius: 7px;
+            padding: 9px 12px;
+            font-size: 12px;
+            cursor: pointer
+        }
+
+        button:hover {
+            background: #3a545e
+        }
+
+        .hint,
+        .status {
+            position: absolute;
+            bottom: 16px;
+            background: #13252dcc;
+            color: #fff;
+            border-radius: 7px;
+            padding: 9px 12px;
+            font-size: 12px
+        }
+
+        .hint {
+            left: 16px
+        }
+
+        .status {
+            right: 16px
+        }
+
+        .label {
+            font: 600 12px Inter, Segoe UI, sans-serif;
+            color: #1b2629;
+            background: #f4f0e4db;
+            padding: 3px 6px;
+            border-radius: 4px;
+            white-space: nowrap
+        }
+
+        .error {
+            position: absolute;
+            z-index: 4;
+            top: 76px;
+            left: 16px;
+            right: 16px;
+            background: #8a2d26;
+            color: white;
+            padding: 12px;
+            border-radius: 8px;
+            display: none
+        }
+    </style>
+    <script
+        type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/"}}</script>
+</head>
+
+<body>
+    <div id="app">
+        <div class="bar">
+            <div>
+                <div class="title">Basement Model</div>
+                <div class="sub">Simple cutaway from the hand-drawn dimensions · 60′ × 40′ main footprint</div>
+            </div>
+            <div class="buttons"><button id="top">Top view</button><button id="reset">Reset view</button></div>
+        </div>
+        <div id="error" class="error"></div>
+        <div class="hint">Drag to orbit · wheel to zoom · right-drag to pan</div>
+        <div class="status">2 ft grid · room sizes are approximate where not dimensioned</div>
+    </div>
+    <script type="module">
+        import * as THREE from 'three';
+        import {
+            OrbitControls
+        } from 'three/addons/controls/OrbitControls.js';
+        const app = document.querySelector('#app');
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color('#dce4e4');
+        const camera = new THREE.PerspectiveCamera(38, innerWidth / innerHeight, .1, 500);
+        camera.up.set(0, 1, 0);
+        const renderer = new THREE.WebGLRenderer({
+            antialias: true
+        });
+        renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+        renderer.setSize(innerWidth, innerHeight);
+        renderer.outputColorSpace = THREE.SRGBColorSpace;
+        renderer.shadowMap.enabled = true;
+        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+        app.appendChild(renderer.domElement);
+        scene.add(new THREE.HemisphereLight(0xffffff, 0x788486, 2.1));
+        const sun = new THREE.DirectionalLight(0xfff7e8, 2.2);
+        sun.position.set(-25, 55, 30);
+        sun.castShadow = true;
+        sun.shadow.mapSize.set(2048, 2048);
+        scene.add(sun);
+        const fill = new THREE.DirectionalLight(0xd9e8ff, .8);
+        fill.position.set(45, 30, -35);
+        scene.add(fill);
+        const mat = (color, roughness = .88) => new THREE.MeshStandardMaterial({
+            color,
+            roughness
+        });
+        const floorMat = mat('#d0cbbb'),
+            wallMat = mat('#e8e4d8'),
+            insideMat = mat('#d9d4c6'),
+            porchMat = mat('#b98756'),
+            doorMat = mat('#795138'),
+            stairMat = mat('#796f60'),
+            pillarMat = mat('#eee9dc'),
+            hvacMat = mat('#9ca7a8');
+        const building = new THREE.Group();
+        scene.add(building);
+
+        function box(name, x, y, z, w, h, d, material, cast = true) {
+            const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), material);
+            m.name = name;
+            m.position.set(x, y + h / 2, z);
+            m.castShadow = cast;
+            m.receiveShadow = true;
+            building.add(m);
+            return m
+        }
+
+        function wallZ(name, x0, x1, z, y0 = .15, y1 = 8, t = .38, material = wallMat) {
+  return box(name, (x0 + x1) / 2, y0, z, (x1 - x0), y1 - y0, t, material)
+}
+
+        function wallX(name, x, z0, z1, y0 = .15, y1 = 8, t = .38, material = wallMat) {
+  return box(name, x, y0, (z0 + z1) / 2, t, y1 - y0, (z1 - z0), material)
+}
+        // Main floor, workshop wing, porch and office bump-out.
+        box('main floor', 40, -.18, 20, 40, .36, 40, floorMat, false);
+        box('workshop floor', 10, -.18, 10, 20, .36, 20, floorMat, false);
+        box('porch floor', 25, -.18, 42.5, 10, .36, 5, porchMat, false);
+        box('office floor extension', 40, -.18, 42.5, 20, .36, 5, floorMat, false);
+        // Exterior shell, with visible door gaps at the marked entries.
+        wallZ('north exterior', 0, 60, 0);
+        wallX('east exterior', 60, 0, 40);
+        wallX('workshop west exterior', 0, 0, 20);
+        wallZ('workshop south exterior', 0, 20, 20);
+        wallX('main west return', 20, 20, 40);
+        wallZ('south porch wall', 20, 30, 40);
+        
+        
+        wallZ('south storage wall', 50, 60, 40);
+        wallX('office west wall', 30, 29, 45);
+        wallX('office east wall north upper', 50, 29, 30);
+        wallX('office east wall north lower', 50, 33, 35);
+        wallX('office east wall south', 50, 40, 45);
+        wallZ('office south wall', 30, 50, 45);
+        // Divider along the office edge of the stair run, joined to the east office wall.
+        wallZ('office stair divider', 28.5, 49.8, 29.3, 0, 8, .38, insideMat);
+        // Workshop doorway in the partition at x=20.
+        wallX('workshop partition north', 20, 0, 3.8);
+        wallX('workshop partition south', 20, 7, 20);
+        // Bathroom/storage block. The bar side remains open above its 3 ft counter.
+        wallZ('bathroom north', 33, 45, 7.5, .0, 8, .4, insideMat);
+        wallX('bathroom west upper', 33, 7.7, 9.2, 0, 8, .4, insideMat);
+        wallX('bathroom west lower', 33, 12.2, 15.5, 0, 8, .4, insideMat);
+        wallZ('bathroom south left', 33, 36.4, 15.5, 0, 8, .4, insideMat);
+        wallZ('bathroom south center restored', 36.4, 40.4, 15.5, 0, 8, .4, insideMat);
+        wallX('bathroom storage divider', 40, 7.7, 15.5, 0, 8, .4, insideMat);
+        wallZ('storage north', 40, 50, 7.5, 0, 8, .4, insideMat);
+        wallX('storage east upper', 50, 7.7, 9.0, 0, 8, .4, insideMat);
+        wallZ('storage room south wall behind bar', 40, 50, 11.5, .15, 8, .4, insideMat);
+        // Two-foot-deep counter in front of the storage wall; counter top is exactly 3 ft above the floor.
+        box('bar counter base', 45, .18, 12.8, 9.5, 2.62, 2.0, doorMat);
+        box('bar counter top', 45, 2.8, 12.8, 10, .2, 2.0, doorMat);
+        // Southeast storage nook (10 ft wide and 5 ft deep), with a doorway on its west side.
+        wallZ('storage nook partition left', 50, 53.5, 35, 0, 8, .4, insideMat);
+        wallZ('storage nook partition right', 56.5, 60, 35, 0, 8, .4, insideMat);
+        wallX('storage nook west upper', 50, 35.2, 36.2, 0, 8, .4, insideMat);
+        wallX('storage nook west lower', 50, 39.2, 40, 0, 8, .4, insideMat);
+        wallX('storage nook west closed section', 50, 36.2, 39.2, 0, 8, .4, insideMat);
+        // Doors shown as dark leaves swung open at each blue-marked opening.
+        function doorX(name, x, z, w = 3) { return box(name, x, .18, z, .12, 6.6, w, doorMat) }
+doorX('workshop door', 20.08, 5.4, 3);
+doorX('bathroom door', 33.08, 10.7, 3);
+doorX('storage room door', 50.08, 10.5, 3);
+doorX('office side door by stairs', 50.08, 31.5, 3);
+        box('southeast storage door', 55, .18, 35, 3, 6.6, .12, doorMat);
+        
+        // HVAC cabinet in the workshop.
+        box('HVAC equipment', 14, 0, 14, 6, 5.2, 5, hvacMat);
+        // Two square support pillars in the open basement.
+        box('pillar west', 28.5, 0, 17.5, 1.6, 7.5, 1.6, pillarMat);
+        box('pillar east', 52.5, 0, 17.5, 1.6, 7.5, 1.6, pillarMat);
+        // Stair run: high landing at the left, steps descending to the right.
+        box('stair upper landing', 28.5, 6.85, 27, 3.2, .34, 4.2, stairMat);
+        for (let i = 0; i < 12; i++) {
+            const x = 30.1 + i * 1.6;
+            const h = 7.0 - i * (6.35 / 12);
+            box(`stair tread ${i + 1}`, x, Math.max(.3, h - .28), 27, .98, .28, 4.2, stairMat)
+        }
+        // 2 ft reference grid under the basement footprint.
+        const grid = new THREE.GridHelper(84, 42, 0x879899, 0xb8c1bf);
+        grid.position.set(30, -.37, 22);
+        scene.add(grid);
+        const pad = new THREE.Mesh(new THREE.PlaneGeometry(86, 68), mat('#e9eeee', 1));
+        pad.rotation.x = -Math.PI / 2;
+        pad.position.set(30, -.42, 22);
+        pad.receiveShadow = true;
+        scene.add(pad);
+        scene.remove(grid);
+        scene.add(pad);
+        scene.add(grid);
+
+        function label(text, x, z) {
+            const c = document.createElement('canvas');
+            c.width = 512;
+            c.height = 128;
+            const ctx = c.getContext('2d');
+            ctx.fillStyle = 'rgba(246,242,230,.90)';
+            ctx.beginPath();
+            ctx.roundRect(10, 18, 492, 92, 18);
+            ctx.fill();
+            ctx.fillStyle = '#20282a';
+            ctx.font = 'bold 48px Segoe UI, Arial';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(text, 256, 64);
+            const tex = new THREE.CanvasTexture(c);
+            tex.colorSpace = THREE.SRGBColorSpace;
+            const s = new THREE.Sprite(new THREE.SpriteMaterial({
+                map: tex,
+                transparent: true,
+                depthTest: false
+            }));
+            s.position.set(x, 8.2, z);
+            s.scale.set(6.4, 1.6, 1);
+            scene.add(s)
+        }
+        label('WORKSHOP', 10, 8);
+        label('BATHROOM', 36.5, 11.2);
+        label('STORAGE', 45, 9.5);
+        label('Wet Bar', 45, 13.5);
+        label('STAIRS · DOWN →', 44.2, 27);
+        label('OFFICE', 40, 36);
+        label('STORAGE', 55, 37.5);
+        const controls = new OrbitControls(camera, renderer.domElement);
+        controls.enableDamping = true;
+        controls.dampingFactor = .075;
+        controls.target.set(30, 3, 22);
+        const home = new THREE.Vector3(90, 72, 96);
+        camera.position.copy(home);
+        controls.update();
+        document.querySelector('#reset').addEventListener('click', () => {
+            camera.position.copy(home);
+            controls.target.set(30, 3, 22);
+            controls.update()
+        });
+        document.querySelector('#top').addEventListener('click', () => {
+            controls.target.set(30, 2, 22);
+            camera.position.set(30, 100, 22.001);
+            controls.update()
+        });
+        addEventListener('resize', () => {
+            camera.aspect = innerWidth / innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(innerWidth, innerHeight)
+        });
+        renderer.setAnimationLoop(() => {
+            controls.update();
+            renderer.render(scene, camera)
+        });
+    </script>
+</body>
+
+</html>
